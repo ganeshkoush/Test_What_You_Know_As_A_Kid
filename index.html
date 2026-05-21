@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quest Learning Adventure - A premium, interactive RPG-style educational quiz adventure featuring multiple modes, sequential unlocks, daily mystery chests, weekly leaderboards, and boss battles!">
+  <title>Quest Learning Adventure: Educational RPG Quiz</title>
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="neon">
+  
+  <!-- Canvas Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Ambient Glow Meshes -->
+  <div class="ambient-glow-container">
+    <div class="glow-sphere glow-sphere-1"></div>
+    <div class="glow-sphere glow-sphere-2"></div>
+    <div class="glow-sphere glow-sphere-3"></div>
+  </div>
+
+  <!-- Dynamic XP Float Popup Anchor -->
+  <div id="xp-float-container"></div>
+
+  <div class="app-container">
+    
+    <!-- TOP SECTION: RPG PROFILE DASHBOARD -->
+    <header class="profile-header">
+      <div class="profile-meta">
+        <div class="avatar-wrapper">
+          <span class="avatar-emoji">🧙‍♂️</span>
+          <div class="avatar-ring"></div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-name-row">
+            <span class="profile-name" id="profile-username">Quest Explorer</span>
+            <span class="level-badge" id="profile-level-badge">LV 1</span>
+          </div>
+          <div class="xp-progress-bar-container">
+            <div class="xp-progress-fill" id="xp-bar-fill" style="width: 0%"></div>
+            <span class="xp-text" id="xp-bar-text">0 / 100 XP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rpg-stats-row">
+        <!-- Gems/Coins Counter -->
+        <div class="stat-pill gems-pill" title="Total Coins & Gems">
+          <span class="stat-icon">💎</span>
+          <span id="header-coins-val">0</span>
+        </div>
+        <!-- Streak Counter -->
+        <div class="stat-pill streak-pill" id="header-streak-pill" title="Daily Learning Streak">
+          <span class="stat-icon streak-flame">🔥</span>
+          <span id="header-streak-val">0</span>
+        </div>
+        <!-- Completed Quests -->
+        <div class="stat-pill quests-pill" title="Completed Quests">
+          <span class="stat-icon">🏆</span>
+          <span id="header-quests-val">0</span>
+        </div>
+        <!-- Daily Chest -->
+        <button class="daily-chest-btn" id="daily-chest-claim-btn" title="Claim Daily Chest Rewards">
+          <span class="chest-emoji">🎁</span> Claim Chest
+        </button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION & MODES / THEME SWITCHERS -->
+    <section class="control-panel">
+      <!-- Mode Selection Tabs -->
+      <div class="panel-section">
+        <h3 class="panel-label">Select Mode</h3>
+        <div class="mode-toggles-grid">
+          <button class="mode-btn active" data-mode="normal" title="Learn at your own pace">
+            <span class="mode-icon">🛡️</span> Normal
+          </button>
+          <button class="mode-btn" data-mode="lightning" title="30 seconds per question">
+            <span class="mode-icon">⚡</span> Lightning
+          </button>
+          <button class="mode-btn" data-mode="survival" title="3 Hearts - Game Over on 3 errors">
+            <span class="mode-icon">💖</span> Survival
+          </button>
+          <button class="mode-btn" data-mode="endless" title="Random continuous questions until you fail">
+            <span class="mode-icon">🌀</span> Endless
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Theme Selectors -->
+      <div class="panel-section">
+        <h3 class="panel-label">Unlockable Themes</h3>
+        <div class="theme-selector-grid">
+          <button class="theme-btn active" data-theme-id="neon" style="--theme-accent: #ff007f;">
+            🟣 Neon
+          </button>
+          <button class="theme-btn" data-theme-id="space" style="--theme-accent: #4f46e5;">
+            🌌 Space
+          </button>
+          <button class="theme-btn" data-theme-id="ocean" style="--theme-accent: #00f5d4;">
+            🌊 Ocean
+          </button>
+          <button class="theme-btn" data-theme-id="jungle" style="--theme-accent: #38ef7d;">
+            🌿 Jungle
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE SCREEN SWITCHER -->
+    <main>
+
+      <!-- SCREEN 1: QUEST BOARD (DASHBOARD) -->
+      <section class="screen" id="dashboard-screen">
+        
+        <!-- Tab navigation for shelves -->
+        <div class="shelf-tabs">
+          <button class="shelf-tab-btn active" data-shelf="kids">🧸 Kids Quests</button>
+          <button class="shelf-tab-btn" data-shelf="games">🎮 Game Quests</button>
+          <button class="shelf-tab-btn" data-shelf="educational">🎓 Educational Quests</button>
+        </div>
+
+        <!-- Shelf 1: Learning / Kids Quests -->
+        <div class="quest-shelf-container" id="shelf-kids">
+          <h2 class="shelf-title">🧸 Kids & Learning Quests</h2>
+          <div class="quest-grid" id="grid-kids">
+            <!-- Dynamically Injected -->
+          </div>
+        </div>
+
+        <!-- Shelf 2: Game-like Quests -->
+        <div class="quest-shelf-container hidden" id="shelf-games">
+          <h2 class="shelf-title">🎮 Game-like Quests</h2>
+          <div class="quest-grid" id="grid-games">
+            <!-- Dynamically Injected -->
+          </div>
+        </div>
+
+        <!-- Shelf 3: Educational Quests -->
+        <div class="quest-shelf-container hidden" id="shelf-educational">
+          <h2 class="shelf-title">🎓 Core Educational Quests</h2>
+          <div class="quest-grid" id="grid-educational">
+            <!-- Dynamically Injected -->
+          </div>
+        </div>
+
+        <!-- Side-by-Side: Achievements & simulated Leaderboards -->
+        <div class="dashboard-side-grid">
+          
+          <!-- Leaderboard Panel -->
+          <div class="side-card leaderboard-card">
+            <h3 class="side-card-title">🏅 Weekly Leaderboard</h3>
+            <div class="leaderboard-list" id="leaderboard-container">
+              <!-- Dynamically Injected AI Leaderboard -->
+            </div>
+          </div>
+
+          <!-- Achievements Wall -->
+          <div class="side-card achievements-card">
+            <h3 class="side-card-title">🏆 Achievements Vault</h3>
+            <div class="achievements-grid" id="achievements-container">
+              <!-- Dynamically Injected Achievements -->
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- SCREEN 2: MCQ QUIZ PLAY ARENA -->
+      <section class="screen hidden" id="quiz-screen">
+        
+        <div class="arena-top-controls">
+          <button class="back-btn" id="quiz-back-btn">
+            <span>←</span> Escape Quest
+          </button>
+          
+          <div class="arena-progress-info">
+            <span class="progress-title" id="quiz-progress-text">Question 1/15</span>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="quiz-progress-bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-arena-card" id="quiz-arena-card">
+          
+          <!-- Dynamic Header for Active Mode Indicators -->
+          <div class="mode-indicators-row">
+            <!-- Timer for Lightning Mode -->
+            <div class="lightning-timer-container hidden" id="lightning-timer-box">
+              <span class="timer-icon">⏳</span>
+              <span class="timer-digits" id="lightning-time-val">30s</span>
+            </div>
+            
+            <!-- Hearts for Survival Mode -->
+            <div class="survival-hearts-container hidden" id="survival-hearts-box">
+              <span class="heart-life heart-1">💖</span>
+              <span class="heart-life heart-2">💖</span>
+              <span class="heart-life heart-3">💖</span>
+            </div>
+
+            <!-- Score multipliers / Active Quest indicators -->
+            <div class="active-quest-tag" id="active-quest-tag">Vehicles</div>
+          </div>
+
+          <!-- Question Prompt -->
+          <h2 class="question-prompt" id="question-text">Which vehicle flies in the sky?</h2>
+
+          <!-- MCQ Choices Grid (4 Options) -->
+          <div class="mcq-options-grid" id="quiz-options-container">
+            <button class="option-btn">
+              <span class="option-letter">A</span>
+              <span class="option-val">Car</span>
+            </button>
+            <button class="option-btn">
+              <span class="option-letter">B</span>
+              <span class="option-val">Bicycle</span>
+            </button>
+            <button class="option-btn">
+              <span class="option-letter">C</span>
+              <span class="option-val">Airplane</span>
+            </button>
+            <button class="option-btn">
+              <span class="option-letter">D</span>
+              <span class="option-val">Bus</span>
+            </button>
+          </div>
+
+          <!-- Quick Feedback bar -->
+          <div class="feedback-indicator hidden" id="quiz-feedback-bar">
+            Correct! +10 XP 💎
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SCREEN 3: BOSS BATTLE ARENA -->
+      <section class="screen hidden" id="boss-screen">
+        <div class="boss-header">
+          <span class="boss-tag">⚠️ BOSS BATTLE</span>
+          <span class="boss-title" id="boss-name">Ignis The Fire Dragon</span>
+        </div>
+
+        <div class="boss-arena-wrapper">
+          <!-- Boss Visual Panel -->
+          <div class="boss-card-showcase" id="boss-showcase-box">
+            <div class="boss-shadow-backdrop"></div>
+            <div class="boss-avatar-wrapper">
+              <span class="boss-avatar-emoji" id="boss-avatar">🐉</span>
+            </div>
+
+            <!-- Health Bars -->
+            <div class="boss-health-block">
+              <div class="health-label-row">
+                <span>Boss HP</span>
+                <span id="boss-hp-text">100/100</span>
+              </div>
+              <div class="health-bar-track boss-hp-track">
+                <div class="health-bar-fill boss-hp-fill" id="boss-hp-bar" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <div class="boss-health-block">
+              <div class="health-label-row">
+                <span>Player HP</span>
+                <span id="player-hp-text">100/100</span>
+              </div>
+              <div class="health-bar-track player-hp-track">
+                <div class="health-bar-fill player-hp-fill" id="player-hp-bar" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Boss Question Arena -->
+          <div class="boss-question-card" id="boss-question-card">
+            <div class="boss-quest-indicator" id="boss-question-number">Question 1/10</div>
+            <h2 class="question-prompt" id="boss-question-text">Which creature breathes fire?</h2>
+
+            <div class="mcq-options-grid" id="boss-options-container">
+              <!-- Options Injected dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER CREDIT -->
+    <footer class="app-footer">
+      <p>© 2026 Quest Learning Adventure. Unleash your inner scholar! ⚔️📖</p>
+    </footer>
+
+  </div>
+
+  <!-- OVERLAYS & MODALS -->
+
+  <!-- MODAL 1: DAILY REWARD CHEST OPENER -->
+  <div class="overlay hidden" id="daily-reward-overlay">
+    <div class="overlay-card" style="--theme-accent: #ffb703;">
+      <span class="overlay-icon font-bounce" id="chest-modal-icon">🎁</span>
+      <h2 class="overlay-title">Daily Mystery Chest</h2>
+      <p class="overlay-subtitle">Unlock your daily treasure and claim your rewards!</p>
+
+      <div class="chest-box-visual" id="chest-box-visual">
+        <div class="glow-burst"></div>
+        <span class="chest-box-emoji" id="chest-box-emoji">📦</span>
+      </div>
+
+      <div class="reward-reveal-row hidden" id="chest-rewards-revealed">
+        <div class="reward-card">
+          <span class="reward-val" id="chest-reward-coins">+50</span>
+          <span class="reward-lbl">Coins 💎</span>
+        </div>
+        <div class="reward-card">
+          <span class="reward-val" id="chest-reward-xp">+100</span>
+          <span class="reward-lbl">XP 🔮</span>
+        </div>
+      </div>
+
+      <button class="game-btn btn-primary" id="chest-action-btn" style="width: 100%; padding: 1.1rem; font-weight: 800;">
+        Tap to Open Box! 🗝️
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: LEVEL COMPLETE SUMMARY -->
+  <div class="overlay hidden" id="level-complete-overlay">
+    <div class="overlay-card" id="complete-card-box">
+      <span class="overlay-icon animate-pulse-glow" id="complete-icon">⭐</span>
+      <h2 class="overlay-title" id="complete-title">Quest Cleared!</h2>
+      <p class="overlay-subtitle" id="complete-message">You answered questions perfectly!</p>
+
+      <!-- Earned Stars -->
+      <div class="star-row" id="complete-stars-box">
+        <span class="star-point">⭐</span>
+        <span class="star-point">⭐</span>
+        <span class="star-point">⭐</span>
+      </div>
+
+      <div class="stats-table">
+        <div class="stats-row">
+          <span class="stats-label">Score / Accuracy</span>
+          <span class="stats-value" id="complete-accuracy">15/15 (100%)</span>
+        </div>
+        <div class="stats-row">
+          <span class="stats-label">Gems Unlocked</span>
+          <span class="stats-value" id="complete-gems-earned">+30 💎</span>
+        </div>
+        <div class="stats-row">
+          <span class="stats-label">XP Acquired</span>
+          <span class="stats-value" id="complete-xp-earned">+150 XP</span>
+        </div>
+      </div>
+
+      <button class="game-btn btn-primary" id="complete-continue-btn" style="width: 100%;">
+        Collect Rewards & Return 🏰
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: GAME OVER OVERLAY -->
+  <div class="overlay hidden" id="game-over-overlay">
+    <div class="overlay-card" style="--theme-accent: #ff3366;">
+      <span class="overlay-icon">💀</span>
+      <h2 class="overlay-title" id="game-over-title">Quest Failed!</h2>
+      <p class="overlay-subtitle" id="game-over-message">You lost all your hearts. Don't worry, every try makes you smarter!</p>
+
+      <div class="stats-table">
+        <div class="stats-row">
+          <span class="stats-label">Questions Answered</span>
+          <span class="stats-value" id="game-over-answered">5 Questions</span>
+        </div>
+        <div class="stats-row">
+          <span class="stats-label">Best Streak</span>
+          <span class="stats-value" id="game-over-streak">3x 🔥</span>
+        </div>
+      </div>
+
+      <button class="game-btn btn-primary" id="game-over-restart-btn" style="width: 100%;">
+        Try Again 🔄
+      </button>
+    </div>
+  </div>
+
+  <!-- Javascript Core -->
+  <script src="app.js"></script>
+</body>
+</html>
